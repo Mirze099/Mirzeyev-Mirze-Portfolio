@@ -33,6 +33,15 @@ const projects: Project[] = [
     code: "https://github.com/Sakiff/ImperiaTech",
   },
   {
+    title: "Mercedes ML Club Azerbaijan",
+    description:
+      "A modern community and automotive platform developed for Mercedes-Benz ML-Class enthusiasts in Azerbaijan. The website brings together W163, W164, and W166 owners, featuring a vehicle catalog, member listings, club events, and information about the Mercedes-Benz ML-Class community.",
+    image: "/mlclub.png",
+    tech: ["React", "Tailwind CSS", "Framer Motion"],
+    live: "https://mercedes-ml-club-azerbaijan.vercel.app/",
+    code: "https://github.com/Mirze099/Mercedes-ML-club-Azerbaijan",
+  },
+  {
     title: "Dev Events for Developers",
     description:
       "DevEvent is a modern web application designed as a central hub for developers to discover and explore tech-focused events such as hackathons, meetups, and conferences.",
