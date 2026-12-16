@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Code2, GraduationCap, PanelsTopLeft } from "lucide-react";
+import { ArrowUpRight, Code2 } from "lucide-react";
 
 const categories = ["All", "Platforms", "Websites", "Templates"] as const;
 type Project = {
@@ -13,8 +13,7 @@ type Project = {
   live: string;
   code?: string;
   codeLabel?: string;
-  image?: string;
-  cover?: "tebila" | "berde" | "omni";
+  image: string;
 };
 
 const projects: Project[] = [
@@ -25,7 +24,7 @@ const projects: Project[] = [
       "A customizable ERP where teams track operations in custom tables, monitor dashboards and ask AI questions about their data.",
     tech: ["Next.js", "ERP", "AI"],
     live: "https://tebila.com",
-    cover: "tebila",
+    image: "/tebila.webp",
   },
   {
     title: "Bərdə Hazırlıq Kursları",
@@ -34,7 +33,7 @@ const projects: Project[] = [
       "An education platform where students explore courses, check practice exam results and follow school announcements.",
     tech: ["React", "Node.js", "MongoDB"],
     live: "https://www.berdehazirliqkurslari.com",
-    cover: "berde",
+    image: "/berde.webp",
   },
   {
     title: "OmniVision Bərdə",
@@ -43,7 +42,7 @@ const projects: Project[] = [
       "A multilingual catalog for browsing security cameras and requesting a quote for a home or business.",
     tech: ["Next.js", "Product catalog"],
     live: "https://omnivisionberde.az",
-    cover: "omni",
+    image: "/omnivision.webp",
   },
   {
     title: "SumTekstil",
@@ -53,7 +52,7 @@ const projects: Project[] = [
     tech: ["React", "Node.js", "MongoDB"],
     live: "https://sumtekstil.az/",
     code: "https://github.com/Sakiff/sumsafety",
-    image: "/sumtekstil.png",
+    image: "/sumtekstil.webp",
   },
   {
     title: "Imperia Groups",
@@ -63,7 +62,7 @@ const projects: Project[] = [
     tech: ["React", "Tailwind CSS", "Framer Motion"],
     live: "https://imperiagroups.az/",
     code: "https://github.com/Sakiff/ImperiaTech",
-    image: "/imperia.png",
+    image: "/imperia.webp",
   },
   {
     title: "Mercedes ML Club Azerbaijan",
@@ -96,42 +95,15 @@ const projects: Project[] = [
   },
 ];
 
-function Cover({ project }: { project: Project }) {
-  if (project.image) {
-    return (
-      <Image
-        src={project.image}
-        alt=""
-        fill
-        sizes="(max-width: 720px) 92vw, (max-width: 1280px) 44vw, 564px"
-      />
-    );
-  }
-  switch (project.cover) {
-    case "tebila":
-      return (
-        <div className="tebila-mark">
-          <PanelsTopLeft />
-          tebila
-        </div>
-      );
-    case "berde":
-      return (
-        <div className="berde-mark">
-          <GraduationCap />
-          <div>
-            BƏRDƏ<small>Hazırlıq Kursları</small>
-          </div>
-        </div>
-      );
-    case "omni":
-      return (
-        <div className="omni-mark">
-          <i />
-          OmniVision
-        </div>
-      );
-  }
+function tilt(event: React.PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== "mouse") return;
+  const panel = event.currentTarget;
+  const bounds = panel.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  panel.style.setProperty("--tilt-x", -y * 10 + "deg");
+  panel.style.setProperty("--tilt-y", x * 12 + "deg");
+  panel.style.setProperty("--light", (x + 0.5) * 100 + "% " + (y + 0.5) * 100 + "%");
 }
 
 export default function Work() {
@@ -155,12 +127,20 @@ export default function Work() {
           ))}
         </div>
       </div>
-      <div className="projects">
+      <div className="projects" key={filter}>
         {visible.map((project) => (
           <article key={project.title}>
             <a href={project.live} target="_blank" rel="noopener noreferrer">
-              <div className={"preview " + (project.cover ?? "screen")} aria-hidden="true">
-                <Cover project={project} />
+              <div className="preview" onPointerMove={tilt}>
+                <div className="glass">
+                  <Image
+                    src={project.image}
+                    alt=""
+                    fill
+                    unoptimized={project.image.endsWith(".webp")}
+                    sizes="(max-width:760px) 90vw, 570px"
+                  />
+                </div>
               </div>
               <h3>
                 {project.title}

@@ -1,11 +1,31 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, Menu, X, Pause, Play } from "lucide-react";
+import { useEffect, useState } from "react";
+
+const sections = ["Home", "Work", "About", "Contact"];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-
+  const [active, setActive] = useState("home");
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const blocks = sections.map((name) => document.getElementById(name.toLowerCase()));
+    function scroll() {
+      const current = blocks
+        .filter((el) => el && el.getBoundingClientRect().top < innerHeight * 0.4)
+        .pop();
+      const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+      setActive(bottom ? "contact" : (current?.id ?? "home"));
+    }
+    scroll();
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => window.removeEventListener("scroll", scroll);
+  }, []);
+  function toggleMotion() {
+    document.documentElement.classList.toggle("paused", !paused);
+    setPaused(!paused);
+  }
   return (
     <header
       onKeyDown={(event) => {
@@ -18,16 +38,24 @@ export default function Navbar() {
           Mirze<span>.dev</span>
         </a>
         <nav id="navigation" className={open ? "open" : ""} aria-label="Main">
-          <a href="#work" onClick={() => setOpen(false)}>
-            Work
-          </a>
-          <a href="#about" onClick={() => setOpen(false)}>
-            About
-          </a>
-          <a href="#contact" onClick={() => setOpen(false)}>
-            Contact
-          </a>
+          {sections.map((name) => (
+            <a
+              key={name}
+              href={"#" + name.toLowerCase()}
+              onClick={() => setOpen(false)}
+              aria-current={active === name.toLowerCase() ? "location" : undefined}
+            >
+              {name}
+            </a>
+          ))}
         </nav>
+        <button
+          className="motion-toggle"
+          onClick={toggleMotion}
+          aria-label={paused ? "Play animations" : "Pause animations"}
+        >
+          {paused ? <Play size={15} /> : <Pause size={15} />}
+        </button>
         <a
           className="talk button"
           href="https://wa.me/994503765575"
